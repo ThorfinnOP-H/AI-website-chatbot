@@ -1,0 +1,179 @@
+{
+  "name": "AI_Chat_Bot",
+  "nodes": [
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.Searchquery }}",
+        "options": {
+          "systemMessage": "Whenever a user asks a question about properties, prices, locations, or company details, you MUST use the Google Sheets tool to search and fetch the correct information before answering. Do not guess or make up any information"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "31cdd735-3244-45b4-acef-7de22e05d4cd",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        80,
+        208
+      ],
+      "id": "07608b7d-d28f-4ba7-b802-b400187b56ad",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "qvOKaDowiONDg8xd",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        -304,
+        -160
+      ],
+      "id": "2b1d4c76-cad7-464a-8233-9f89ffb56d88",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1S5kpdyzNSDPK1QBDNxiAHV8vHW9BZM08INR1S9DAbdM",
+          "mode": "list",
+          "cachedResultName": "Company_Knowledge",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1S5kpdyzNSDPK1QBDNxiAHV8vHW9BZM08INR1S9DAbdM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1S5kpdyzNSDPK1QBDNxiAHV8vHW9BZM08INR1S9DAbdM/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.7,
+      "position": [
+        400,
+        208
+      ],
+      "id": "64a59291-1b3f-4d18-a1cb-cc43e99e9c2b",
+      "name": "Get row(s) in sheet in Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "uBvQle76DTBxrBNh",
+          "name": "Google Sheets OAuth2 API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "AI_Knowledge_Base",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -144,
+        0
+      ],
+      "id": "d16c39d1-a6ef-4443-bb00-aed23bf42ce9",
+      "name": "Webhook",
+      "webhookId": "85e586ef-642d-49ac-ae4c-1acffbe9e537"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        672,
+        0
+      ],
+      "id": "6898763c-6bdb-467f-9953-31cb22312472",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        []
+      ]
+    },
+    "Get row(s) in sheet in Google Sheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "69a9b512-401d-4c11-bedd-0d353d9a28ba",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "13bd1e9530872bedfd2ca2a7cd5f6c746ec5babe8837caad1b735649d196923e"
+  },
+  "id": "ZNRNjsZwBSSyVso3",
+  "tags": []
+}
